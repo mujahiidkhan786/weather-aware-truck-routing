@@ -1,0 +1,29 @@
+# Local PostgreSQL (and optionally the API) without installing Postgres on the host.
+#   docker compose up -d db          -> Postgres on localhost:5432
+#   docker compose up --build api    -> API on http://localhost:8000 (needs ./.env with GEOAPIFY_API_KEY)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: weather_truck_routing
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ./backend
+    env_file: ./.env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DB_HOST: db
+      DB_PASSWORD: postgres
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+volumes:
+  pgdata:

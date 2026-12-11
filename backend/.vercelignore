@@ -1,0 +1,9 @@
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+tests
+staticfiles
+db.sqlite3
+Dockerfile
+.env
